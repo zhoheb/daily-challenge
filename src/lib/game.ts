@@ -1,5 +1,5 @@
 import { addDays } from './dates'
-import type { AppState, Challenge, DayRecord } from './types'
+import type { AppState, Challenge, DayRecord, Rating } from './types'
 
 export const MAX_SKIPS_PER_DAY = 3
 /** Don't repeat a challenge you saw within this many days, if anything else is left. */
@@ -54,6 +54,10 @@ export function pickChallenge(
   // If the chosen categories are used up today, open up to everything.
   if (pool.length === 0) pool = all.filter((c) => !usedToday.has(c.id))
   if (pool.length === 0) return null
+  // Challenges you rated thumbs-down don't come back while anything else is left.
+  const ratings = state.ratings ?? {}
+  const notDisliked = pool.filter((c) => ratings[c.id] !== 'down')
+  if (notDisliked.length > 0) pool = notDisliked
 
   const done = completedEver(state)
   const recent = seenRecently(state, today)
@@ -159,6 +163,19 @@ export function setCategories(
     next = withDay(next, { ...day, currentId: pickChallenge(next, today, all, rng) })
   }
   return next
+}
+
+/** Rate a challenge. Rating it the same way again clears the rating. */
+export function rateChallenge(state: AppState, id: string, rating: Rating): AppState {
+  const ratings = { ...state.ratings }
+  if (ratings[id] === rating) delete ratings[id]
+  else ratings[id] = rating
+  return { ...state, ratings }
+}
+
+export function ratingCounts(state: AppState): { up: number; down: number } {
+  const values = Object.values(state.ratings ?? {})
+  return { up: values.filter((r) => r === 'up').length, down: values.filter((r) => r === 'down').length }
 }
 
 export function totalCompleted(state: AppState): number {

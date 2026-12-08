@@ -28,8 +28,13 @@ export interface DayRecord {
   revealed?: boolean
 }
 
+/** How you rated a challenge: a good one, or one you'd rather not see again. */
+export type Rating = 'up' | 'down'
+
 export interface AppState {
   version: 1
   days: Record<string, DayRecord>
   enabledCategories: string[]
+  /** Your rating per challenge id. Optional so older saved data still loads. */
+  ratings?: Record<string, Rating>
 }

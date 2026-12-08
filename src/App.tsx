@@ -4,6 +4,7 @@ import { dateKey, prettyDate } from './lib/dates'
 import {
   completeCurrent,
   ensureToday,
+  rateChallenge,
   reveal,
   setCategories,
   skipCurrent,
@@ -11,7 +12,7 @@ import {
   undoComplete,
 } from './lib/game'
 import { loadState, saveState } from './lib/storage'
-import type { AppState } from './lib/types'
+import type { AppState, Rating } from './lib/types'
 import { TodayView } from './components/TodayView'
 import { HistoryView } from './components/HistoryView'
 import { CategoriesView } from './components/CategoriesView'
@@ -47,6 +48,7 @@ export default function App() {
   useEffect(() => saveState(state), [state])
 
   const update = useCallback((fn: (s: AppState) => AppState) => setState(fn), [])
+  const rate = (id: string, rating: Rating) => update((s) => rateChallenge(s, id, rating))
 
   return (
     <div className="app">
@@ -72,9 +74,10 @@ export default function App() {
             onBonus={() => update((s) => startBonus(s, today, challenges))}
             onUndo={() => update((s) => undoComplete(s, today))}
             onReveal={() => update((s) => reveal(s, today))}
+            onRate={rate}
           />
         )}
-        {tab === 'history' && <HistoryView state={state} today={today} />}
+        {tab === 'history' && <HistoryView state={state} today={today} onRate={rate} />}
         {tab === 'categories' && (
           <CategoriesView
             enabled={state.enabledCategories}
