@@ -1,0 +1,76 @@
+import { categories, challenges, getCategory, getChallenge } from '../lib/data'
+import { prettyDate } from '../lib/dates'
+import { bestStreak, completedByCategory, currentStreak, totalCompleted } from '../lib/game'
+import type { AppState } from '../lib/types'
+
+export function HistoryView({ state, today }: { state: AppState; today: string }) {
+  const days = Object.values(state.days)
+    .filter((d) => d.completed.length > 0 || d.skipped.length > 0)
+    .sort((a, b) => b.date.localeCompare(a.date))
+  const byCat = completedByCategory(state, challenges)
+  const total = totalCompleted(state)
+
+  return (
+    <section className="history">
+      <div className="panel">
+        <h2>Your progress</h2>
+        <div className="summary">
+          <div>
+            <strong>{total}</strong> done
+          </div>
+          <div>
+            <strong>{currentStreak(state, today)}</strong> current streak
+          </div>
+          <div>
+            <strong>{bestStreak(state)}</strong> best streak
+          </div>
+        </div>
+        <ul className="cat-bars">
+          {categories.map((c) => {
+            const n = byCat[c.id] ?? 0
+            const pct = total ? Math.round((n / total) * 100) : 0
+            return (
+              <li key={c.id}>
+                <span className="cat-name">
+                  {c.emoji} {c.name}
+                </span>
+                <span className="bar">
+                  <span className={`fill cat-${c.id}`} style={{ width: `${pct}%` }} />
+                </span>
+                <span className="count">{n}</span>
+              </li>
+            )
+          })}
+        </ul>
+      </div>
+
+      {days.length === 0 ? (
+        <p className="empty">Nothing here yet. Finish today's challenge and it'll show up here.</p>
+      ) : (
+        <ol className="day-list">
+          {days.map((d) => (
+            <li key={d.date} className="day">
+              <h3>{d.date === today ? 'Today' : prettyDate(d.date)}</h3>
+              <ul>
+                {d.completed.map((id) => {
+                  const ch = getChallenge(id)
+                  return (
+                    <li key={id} className="entry done">
+                      <span aria-hidden>{getCategory(ch?.category ?? '')?.emoji ?? '✅'}</span>{' '}
+                      {ch?.title ?? 'Removed challenge'}
+                    </li>
+                  )
+                })}
+                {d.skipped.map((id) => (
+                  <li key={id} className="entry skipped">
+                    <span aria-hidden>⏭</span> {getChallenge(id)?.title ?? 'Removed challenge'}
+                  </li>
+                ))}
+              </ul>
+            </li>
+          ))}
+        </ol>
+      )}
+    </section>
+  )
+}

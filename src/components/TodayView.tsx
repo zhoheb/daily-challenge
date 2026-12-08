@@ -1,0 +1,141 @@
+import { useState } from 'react'
+import { getCategory, getChallenge } from '../lib/data'
+import { currentStreak, MAX_SKIPS_PER_DAY, skipsLeft, totalCompleted } from '../lib/game'
+import type { AppState, Challenge } from '../lib/types'
+import { Confetti } from './Confetti'
+
+interface Props {
+  state: AppState
+  today: string
+  onDone: () => void
+  onSkip: () => void
+  onBonus: () => void
+  onUndo: () => void
+}
+
+export function TodayView({ state, today, onDone, onSkip, onBonus, onUndo }: Props) {
+  const day = state.days[today]
+  const current = day?.currentId ? getChallenge(day.currentId) : undefined
+  const doneToday = day?.completed.length ?? 0
+  const streak = currentStreak(state, today)
+  const total = totalCompleted(state)
+  const left = skipsLeft(state, today)
+  const [celebrate, setCelebrate] = useState(0)
+
+  const handleDone = () => {
+    setCelebrate((n) => n + 1)
+    onDone()
+  }
+
+  return (
+    <section className="today">
+      <div className="stats">
+        <Stat
+          value={streak}
+          label="day streak"
+          icon="🔥"
+          hot={doneToday > 0 && streak > 0}
+        />
+        <Stat value={total} label="total done" icon="🏆" />
+        <Stat value={doneToday} label="today" icon="✅" />
+      </div>
+
+      {current ? (
+        <>
+          {doneToday > 0 && <p className="bonus-tag">Bonus round! #{doneToday + 1} today</p>}
+          <ChallengeCard challenge={current} key={current.id} />
+          <div className="actions">
+            <button className="btn primary" onClick={handleDone}>
+              I did it!
+            </button>
+            <button
+              className="btn ghost"
+              onClick={onSkip}
+              disabled={left === 0}
+              title={left === 0 ? 'No skips left today' : undefined}
+            >
+              Skip ({left}/{MAX_SKIPS_PER_DAY} left)
+            </button>
+          </div>
+          {doneToday === 0 && streak > 0 && (
+            <p className="hint">Finish one today to keep your {streak}-day streak going.</p>
+          )}
+        </>
+      ) : (
+        <DoneCard
+          lastId={day?.completed.at(-1)}
+          doneToday={doneToday}
+          streak={streak}
+          onBonus={onBonus}
+          onUndo={onUndo}
+        />
+      )}
+
+      {celebrate > 0 && <Confetti key={celebrate} />}
+    </section>
+  )
+}
+
+function Stat(props: { value: number; label: string; icon: string; hot?: boolean }) {
+  return (
+    <div className={`stat ${props.hot ? 'hot' : ''}`}>
+      <span className="stat-icon" aria-hidden>
+        {props.icon}
+      </span>
+      <span className="stat-value">{props.value}</span>
+      <span className="stat-label">{props.label}</span>
+    </div>
+  )
+}
+
+export function ChallengeCard({ challenge }: { challenge: Challenge }) {
+  const cat = getCategory(challenge.category)
+  return (
+    <article className={`card cat-${challenge.category}`}>
+      <div className="card-top">
+        <span className="chip">
+          {cat?.emoji} {cat?.name}
+        </span>
+        <span className="minutes">⏱ {challenge.minutes} min</span>
+      </div>
+      <h2>{challenge.title}</h2>
+      <p className="how">{challenge.how}</p>
+      <div className="why">
+        <strong>Why it's cool</strong>
+        <p>{challenge.why}</p>
+      </div>
+    </article>
+  )
+}
+
+function DoneCard(props: {
+  lastId?: string
+  doneToday: number
+  streak: number
+  onBonus: () => void
+  onUndo: () => void
+}) {
+  const last = props.lastId ? getChallenge(props.lastId) : undefined
+  return (
+    <article className="card done-card">
+      <div className="big-emoji" aria-hidden>
+        🎉
+      </div>
+      <h2>{props.doneToday > 1 ? `${props.doneToday} done today!` : 'Done for today!'}</h2>
+      {last && <p className="how">You finished “{last.title}”.</p>}
+      <p className="how">
+        {props.streak > 1
+          ? `That's ${props.streak} days in a row. Come back tomorrow for a new one.`
+          : 'Come back tomorrow to start a streak.'}
+      </p>
+      <div className="actions">
+        <button className="btn primary" onClick={props.onBonus}>
+          Give me a bonus challenge
+        </button>
+        <button className="btn link" onClick={props.onUndo}>
+          Oops, undo
+        </button>
+      </div>
+    </article>
+  )
+}
