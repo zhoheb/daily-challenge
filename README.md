@@ -11,6 +11,12 @@ One fun, slightly useful challenge every day: learn five words in a new language
 - History tab shows past days, totals, best streak and a per-category breakdown.
 - Everything is saved in your browser (no account needed yet).
 
+## Live app
+
+https://zhoheb.github.io/daily-challenge/ (on your phone, use Share > Add to Home Screen on iPhone or Install app on Android).
+
+Every push to `main` runs the tests, builds, and deploys to GitHub Pages (`.github/workflows/deploy.yml`).
+
 ## Run it
 
 ```bash
