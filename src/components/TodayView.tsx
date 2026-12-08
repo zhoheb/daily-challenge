@@ -1,6 +1,12 @@
 import { useState } from 'react'
 import { getCategory, getChallenge } from '../lib/data'
-import { currentStreak, MAX_SKIPS_PER_DAY, skipsLeft, totalCompleted } from '../lib/game'
+import {
+  currentStreak,
+  MAX_SKIPS_PER_DAY,
+  skipsLeft,
+  streakMilestone,
+  totalCompleted,
+} from '../lib/game'
 import type { AppState, Challenge } from '../lib/types'
 import { Confetti } from './Confetti'
 
@@ -11,9 +17,10 @@ interface Props {
   onSkip: () => void
   onBonus: () => void
   onUndo: () => void
+  onReveal: () => void
 }
 
-export function TodayView({ state, today, onDone, onSkip, onBonus, onUndo }: Props) {
+export function TodayView({ state, today, onDone, onSkip, onBonus, onUndo, onReveal }: Props) {
   const day = state.days[today]
   const current = day?.currentId ? getChallenge(day.currentId) : undefined
   const doneToday = day?.completed.length ?? 0
@@ -40,7 +47,9 @@ export function TodayView({ state, today, onDone, onSkip, onBonus, onUndo }: Pro
         <Stat value={doneToday} label="today" icon="✅" />
       </div>
 
-      {current ? (
+      {current && !day?.revealed && doneToday === 0 ? (
+        <MysteryCard challenge={current} onReveal={onReveal} />
+      ) : current ? (
         <>
           {doneToday > 0 && <p className="bonus-tag">Bonus round! #{doneToday + 1} today</p>}
           <ChallengeCard challenge={current} key={current.id} />
@@ -73,6 +82,22 @@ export function TodayView({ state, today, onDone, onSkip, onBonus, onUndo }: Pro
 
       {celebrate > 0 && <Confetti key={celebrate} />}
     </section>
+  )
+}
+
+function MysteryCard({ challenge, onReveal }: { challenge: Challenge; onReveal: () => void }) {
+  const cat = getCategory(challenge.category)
+  return (
+    <button className={`card mystery cat-${challenge.category}`} onClick={onReveal}>
+      <span className="mystery-emoji" aria-hidden>
+        🎁
+      </span>
+      <span className="mystery-title">Today's challenge is ready</span>
+      <span className="mystery-hint">
+        Hint: it's a {cat?.emoji} {cat?.name} one, about {challenge.minutes} minutes.
+      </span>
+      <span className="btn primary as-span">Tap to reveal</span>
+    </button>
   )
 }
 
@@ -116,12 +141,14 @@ function DoneCard(props: {
   onUndo: () => void
 }) {
   const last = props.lastId ? getChallenge(props.lastId) : undefined
+  const milestone = props.doneToday === 1 ? streakMilestone(props.streak) : null
   return (
     <article className="card done-card">
       <div className="big-emoji" aria-hidden>
         🎉
       </div>
       <h2>{props.doneToday > 1 ? `${props.doneToday} done today!` : 'Done for today!'}</h2>
+      {milestone && <p className="milestone">🔥 {milestone}</p>}
       {last && <p className="how">You finished “{last.title}”.</p>}
       <p className="how">
         {props.streak > 1

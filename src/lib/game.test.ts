@@ -8,10 +8,12 @@ import {
   ensureToday,
   MAX_SKIPS_PER_DAY,
   pickChallenge,
+  reveal,
   setCategories,
   skipCurrent,
   skipsLeft,
   startBonus,
+  streakMilestone,
   totalCompleted,
   undoComplete,
 } from './game'
@@ -128,5 +130,18 @@ describe('streaks', () => {
     for (const d of [-5, -4, -3, -1]) s = doneOn(s, addDays(T, d))
     expect(currentStreak(s, T)).toBe(1)
     expect(bestStreak(s)).toBe(3)
+  })
+})
+
+describe('reveal and milestones', () => {
+  it('reveals once', () => {
+    const s = reveal(ensureToday(fresh(), T, all), T)
+    expect(s.days[T].revealed).toBe(true)
+    expect(reveal(s, T)).toBe(s)
+  })
+  it('has milestones at 3 and 7 but not 4', () => {
+    expect(streakMilestone(3)).toBeTruthy()
+    expect(streakMilestone(7)).toBeTruthy()
+    expect(streakMilestone(4)).toBeNull()
   })
 })

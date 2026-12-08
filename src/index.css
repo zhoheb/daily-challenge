@@ -118,6 +118,26 @@ main { flex: 1; }
 .btn.ghost:disabled { opacity: 0.45; cursor: not-allowed; }
 .btn.link { background: none; color: var(--muted); font-weight: 600; font-size: 0.9rem; text-decoration: underline; padding: 6px; }
 
+/* Mystery (tap to reveal) */
+.card.mystery {
+  width: 100%; border-left: none; border-right: none; border-bottom: none;
+  display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center;
+  padding: 32px 22px;
+  background:
+    radial-gradient(circle at 20% 20%, color-mix(in srgb, var(--cat) 18%, transparent), transparent 50%),
+    radial-gradient(circle at 80% 80%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 50%),
+    var(--card);
+}
+.mystery-emoji { font-size: 4rem; animation: shake 2.4s ease-in-out infinite; }
+.mystery-title { font-size: 1.5rem; font-weight: 800; }
+.mystery-hint { color: var(--muted); }
+.btn.as-span { display: inline-block; margin-top: 8px; }
+.milestone {
+  font-weight: 800; color: var(--accent-dark); background: color-mix(in srgb, var(--accent) 12%, transparent);
+  border-radius: 14px; padding: 10px 14px; margin: 10px 0 14px;
+}
+.greeting { margin: 2px 0 0 2px; color: var(--muted); font-size: 0.9rem; }
+
 /* Bottom tabs */
 .tabs {
   position: fixed; left: 0; right: 0; bottom: 0;
@@ -192,6 +212,13 @@ main { flex: 1; }
 @keyframes pulse {
   0%, 100% { transform: scale(1); }
   50% { transform: scale(1.25); }
+}
+@keyframes shake {
+  0%, 80%, 100% { transform: rotate(0) scale(1); }
+  84% { transform: rotate(-10deg) scale(1.05); }
+  88% { transform: rotate(10deg) scale(1.05); }
+  92% { transform: rotate(-6deg); }
+  96% { transform: rotate(6deg); }
 }
 @keyframes wiggle {
   0%, 90%, 100% { transform: rotate(0); }

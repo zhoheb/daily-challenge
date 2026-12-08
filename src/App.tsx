@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState } from 'react'
 import { categories, challenges } from './lib/data'
-import { dateKey } from './lib/dates'
+import { dateKey, prettyDate } from './lib/dates'
 import {
   completeCurrent,
   ensureToday,
+  reveal,
   setCategories,
   skipCurrent,
   startBonus,
@@ -56,6 +57,9 @@ export default function App() {
           </span>{' '}
           Daily Challenge
         </h1>
+        <p className="greeting">
+          {greeting()} · {prettyDate(today)}
+        </p>
       </header>
 
       <main>
@@ -67,6 +71,7 @@ export default function App() {
             onSkip={() => update((s) => skipCurrent(s, today, challenges))}
             onBonus={() => update((s) => startBonus(s, today, challenges))}
             onUndo={() => update((s) => undoComplete(s, today))}
+            onReveal={() => update((s) => reveal(s, today))}
           />
         )}
         {tab === 'history' && <HistoryView state={state} today={today} />}
@@ -85,6 +90,14 @@ export default function App() {
       </nav>
     </div>
   )
+}
+
+function greeting(): string {
+  const h = new Date().getHours()
+  if (h < 5) return 'Up late'
+  if (h < 12) return 'Good morning'
+  if (h < 18) return 'Good afternoon'
+  return 'Good evening'
 }
 
 function TabButton(props: {

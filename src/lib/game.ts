@@ -87,6 +87,26 @@ export function ensureToday(state: AppState, today: string, all: Challenge[], rn
   return withDay(next, { ...day, currentId: pickChallenge(next, today, all, rng) })
 }
 
+export function reveal(state: AppState, today: string): AppState {
+  const day = state.days[today]
+  if (!day || day.revealed) return state
+  return withDay(state, { ...day, revealed: true })
+}
+
+const MILESTONES: Record<number, string> = {
+  3: 'Three days in a row. A habit is forming!',
+  7: 'A full week! You are officially on a roll.',
+  14: 'Two weeks straight. Seriously impressive.',
+  30: 'A whole month! Legendary.',
+  50: 'Fifty days. You are unstoppable.',
+  100: 'One hundred days. Hall of fame.',
+}
+
+/** A celebration line when a streak hits a milestone, else null. */
+export function streakMilestone(streak: number): string | null {
+  return MILESTONES[streak] ?? null
+}
+
 export function completeCurrent(state: AppState, today: string): AppState {
   const day = state.days[today]
   if (!day?.currentId) return state

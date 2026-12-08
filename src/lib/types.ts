@@ -24,6 +24,8 @@ export interface DayRecord {
   completed: string[]
   /** Challenges skipped this day, in order. */
   skipped: string[]
+  /** Whether the first challenge of the day has been revealed (tap-to-reveal). */
+  revealed?: boolean
 }
 
 export interface AppState {
