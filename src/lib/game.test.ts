@@ -8,6 +8,8 @@ import {
   ensureToday,
   MAX_SKIPS_PER_DAY,
   pickChallenge,
+  rateChallenge,
+  ratingCounts,
   reveal,
   setCategories,
   skipCurrent,
@@ -143,5 +145,29 @@ describe('reveal and milestones', () => {
     expect(streakMilestone(3)).toBeTruthy()
     expect(streakMilestone(7)).toBeTruthy()
     expect(streakMilestone(4)).toBeNull()
+  })
+})
+
+describe('ratings', () => {
+  it('toggles a rating and counts them', () => {
+    let s = rateChallenge(fresh(), 'a1', 'up')
+    s = rateChallenge(s, 'a2', 'down')
+    expect(ratingCounts(s)).toEqual({ up: 1, down: 1 })
+    s = rateChallenge(s, 'a1', 'up')
+    expect(s.ratings?.a1).toBeUndefined()
+    s = rateChallenge(s, 'a2', 'up')
+    expect(s.ratings?.a2).toBe('up')
+  })
+
+  it('never picks a thumbs-down challenge while others are left', () => {
+    let s: AppState = { ...fresh(), enabledCategories: ['a'] }
+    s = rateChallenge(rateChallenge(s, 'a1', 'down'), 'a2', 'down')
+    for (let i = 0; i < 20; i++) expect(pickChallenge(s, T, all, () => i / 20)).toBe('a3')
+  })
+
+  it('falls back to a thumbs-down challenge when nothing else is left', () => {
+    let s: AppState = { ...fresh(), enabledCategories: ['a'] }
+    for (const id of ['a1', 'a2', 'a3', 'b1', 'b2', 'b3', 'b4']) s = rateChallenge(s, id, 'down')
+    expect(pickChallenge(s, T, all, () => 0)).not.toBeNull()
   })
 })

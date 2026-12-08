@@ -7,8 +7,9 @@ import {
   streakMilestone,
   totalCompleted,
 } from '../lib/game'
-import type { AppState, Challenge } from '../lib/types'
+import type { AppState, Challenge, Rating } from '../lib/types'
 import { Confetti } from './Confetti'
+import { RateButtons } from './RateButtons'
 
 interface Props {
   state: AppState
@@ -18,9 +19,19 @@ interface Props {
   onBonus: () => void
   onUndo: () => void
   onReveal: () => void
+  onRate: (id: string, rating: Rating) => void
 }
 
-export function TodayView({ state, today, onDone, onSkip, onBonus, onUndo, onReveal }: Props) {
+export function TodayView({
+  state,
+  today,
+  onDone,
+  onSkip,
+  onBonus,
+  onUndo,
+  onReveal,
+  onRate,
+}: Props) {
   const day = state.days[today]
   const current = day?.currentId ? getChallenge(day.currentId) : undefined
   const doneToday = day?.completed.length ?? 0
@@ -77,6 +88,8 @@ export function TodayView({ state, today, onDone, onSkip, onBonus, onUndo, onRev
           streak={streak}
           onBonus={onBonus}
           onUndo={onUndo}
+          rating={day?.completed.length ? state.ratings?.[day.completed.at(-1)!] : undefined}
+          onRate={onRate}
         />
       )}
 
@@ -139,6 +152,8 @@ function DoneCard(props: {
   streak: number
   onBonus: () => void
   onUndo: () => void
+  rating?: Rating
+  onRate: (id: string, rating: Rating) => void
 }) {
   const last = props.lastId ? getChallenge(props.lastId) : undefined
   const milestone = props.doneToday === 1 ? streakMilestone(props.streak) : null
@@ -150,6 +165,7 @@ function DoneCard(props: {
       <h2>{props.doneToday > 1 ? `${props.doneToday} done today!` : 'Done for today!'}</h2>
       {milestone && <p className="milestone">🔥 {milestone}</p>}
       {last && <p className="how">You finished “{last.title}”.</p>}
+      {last && <RateButtons prompt rating={props.rating} onRate={(r) => props.onRate(last.id, r)} />}
       <p className="how">
         {props.streak > 1
           ? `That's ${props.streak} days in a row. Come back tomorrow for a new one.`
